@@ -225,22 +225,21 @@ function actionOf(t) {
   const cur = t.currentVersion || "";
   const ver = (from, rest, arrow = "") => `<span class="from">${esc(from)}</span><span class="arrow-to">${arrow}</span><span class="rest">${rest}</span>`;
   if (t.needsUpdate) {
-    const src = t.targetSource === "manual"
-      ? `<span class="tag" data-tip="시스템 관리에서 직접 지정한 버전">직접 지정</span>`
-      : `<span class="tag" data-tip="미처리 KISA 공지의 해결 버전 중 현재 버전과 같은 계열의 버전으로 자동 계산했습니다.">자동</span>`;
-    return { kind: "update", text: ver(cur || "미입력", `<span class="to">${esc(t.effectiveTarget)}</span>${src}`, "→") };
+    const manual = t.targetSource === "manual";
+    const tip = manual ? "시스템 관리에서 직접 지정한 버전" : "미처리 KISA 공지의 해결 버전 중 현재 버전과 같은 계열의 버전으로 자동 계산했습니다.";
+    return { kind: "update", text: ver(cur || "미입력", `<span class="to" data-tip="${tip}">${esc(t.effectiveTarget)}</span>${manual ? `<span class="tag">직접 지정</span>` : ""}`, "→") };
   }
-  if (!cur) return { kind: "nover", text: ver("미입력", `<span class="muted">현재 버전을 입력해야 비교할 수 있습니다</span>`) };
+  if (!cur) return { kind: "nover", text: `<span class="no-ver">현재 버전이 입력되지 않았습니다</span>` };
   if (t.patched) return { kind: "patched", text: ver(cur, `<span class="muted">이미 해결된 버전입니다</span>`) };
   return { kind: "check", text: ver(cur, `<span class="muted">공지에 해결 버전이 없습니다</span>`) };
 }
 
-function caseScore(p) {
+function caseSev(p) {
   const v = p ? sevOf(p) : { key: "" };
-  if (!SEV[v.key]) return `<div class="case-score" aria-hidden="true"></div>`;
+  if (!SEV[v.key]) return `<span class="sev sev-none">심각도 미분류</span> `;
   const est = v.source === "keyword";
   const tip = `심각도 ${SEV[v.key]} · 근거: ${v.detail || SEV_SOURCE[v.source] || "-"}${est ? " (CVSS 점수가 없어 취약점 유형으로 추정)" : ""}`;
-  return `<div class="case-score sev-${v.key}" data-tip="${esc(tip)}">${v.score ? esc(v.score) : SEV[v.key]}<small>${v.score ? "CVSS" : "추정"}</small></div>`;
+  return `<span class="sev sev-${v.key}" data-tip="${esc(tip)}">${SEV[v.key]}${v.score ? ` ${esc(v.score)}` : est ? " (추정)" : ""}</span> `;
 }
 
 function itemButtons(s, t, a, isOpen) {
@@ -326,8 +325,7 @@ function renderIssues() {
         { key: "none", label: "미분류", count: sum.nonePostCount }
       ];
       cvssEl.hidden = false;
-      cvssEl.innerHTML = `<span>관련 공지 ${tiers.reduce((n, x) => n + x.count, 0)}건의 심각도</span>` + tiers.map(tr =>
-        `<span class="sev sev-${tr.key}${tr.count === 0 ? " is-zero" : ""}">${tr.label} ${tr.count}</span>`).join("");
+      cvssEl.innerHTML = "미처리 공지의 심각도: " + tiers.filter(x => x.count).map(x => `<span class="sev-${x.key}">${x.label} ${x.count}건</span>`).join(", ");
     } else {
       cvssEl.hidden = true;
       cvssEl.innerHTML = "";
@@ -359,6 +357,7 @@ function renderIssues() {
   const summary = allItems.length
     ? `<div class="act-toolbar">
           <h3>조치 항목 ${items.length}건${issueFilter !== "all" ? ` <span class="muted">전체 ${allItems.length}건 중</span>` : ""}</h3>
+          <span class="muted">${["critical", "high", "medium", "low", ""].filter(k => groupCounts.get(k)).map(k => `${k ? SEV[k] : "미분류"} ${groupCounts.get(k)}건`).join(", ")}</span>
           ${filterLabel ? `<button type="button" class="small" data-clear-filter>전체 보기</button>` : ""}
       </div>`
     : "";
@@ -371,11 +370,7 @@ function renderIssues() {
     if (!cases.has(k)) cases.set(k, { grade: it.t.maxSeverity || "", name: it.t.name, top, items: [] });
     cases.get(k).items.push(it);
   }
-  let lastGroup = null;
-  const rows = [...cases.values()].map(({ grade: g, name, top, items: list }) => {
-    const head = g !== lastGroup
-      ? `<h3 class="grade"><span class="sev sev-${g || "none"}">${g ? SEV[g] : "심각도 미분류"}</span><span class="muted">조치 항목 ${groupCounts.get(g)}건</span></h3>` : "";
-    lastGroup = g;
+  const rows = [...cases.values()].map(({ name, top, items: list }) => {
     const isNew = ({ t }) => t.posts.some(p => newIds.has(p.id));
     const allNew = list.every(isNew);
     const tag = `<span class="tag new">새 공지</span> `;
@@ -388,12 +383,13 @@ function renderIssues() {
         <div class="entry-btns">${itemButtons(s, t, a, isOpen)}</div>
       </div>${isOpen ? `<div class="act-posts">${t.posts.map(p => postRow(p, newIds, key, a.kind)).join("")}</div>` : ""}`;
     }).join("");
-    return `${head}<section class="case">
-      ${caseScore(top)}
-      <div>
-        <div class="case-head"><h4>${esc(name)}</h4>${allNew ? tag : ""}${top ? `<a href="${esc(safeUrl(top.link) || "#")}" target="_blank" rel="noopener" data-tip="KISA 원문 열기">${esc(top.title)}</a><span class="muted">${esc(fmtDate(top.published_at))}</span>` : ""}</div>
-        ${entries}
+    return `<section class="case">
+      <div class="case-head">
+        ${caseSev(top)}${allNew ? tag : ""}
+        <h4>${esc(name)}</h4>
+        ${top ? `<a href="${esc(safeUrl(top.link) || "#")}" target="_blank" rel="noopener" data-tip="KISA 원문 열기">${esc(top.title)}</a><span class="muted">${esc(fmtDate(top.published_at))}</span>` : ""}
       </div>
+      <div>${entries}</div>
     </section>`;
   }).join("");
 
@@ -469,7 +465,7 @@ function autoKeywordsOf(t) {
 }
 function renderSystems() {
   if (!edit.length) {
-    $("systems").innerHTML = `<div class="empty">아직 시스템이 없습니다. <b>시스템 추가</b>나 <b>일괄 등록</b>으로 시작하세요.<br><span class="muted">예: 클라우드 운영 서버, 내부 운영 서버, 개발 PC</span></div>`;
+    $("systems").innerHTML = `<div class="empty">아직 시스템이 없습니다. <b>시스템 추가</b>를 누르거나 위에서 <b>CSV 파일</b>을 불러오세요.<br><span class="muted">예: 클라우드 운영 서버, 내부 운영 서버, 개발 PC</span></div>`;
     return;
   }
   const postCount = new Map(data.flatMap(s => s.techs).map(t => [t.id, t.posts.length]));
@@ -1082,7 +1078,7 @@ $("csvTemplate").addEventListener("click", () => {
   if (rows.length === 1) rows.push(...CSV_EXAMPLE);
   const csv = "\uFEFF" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
   downloadFile(`systems-template-${isoDay()}.csv`, csv, "text/csv;charset=utf-8");
-  note("CSV 양식을 받았습니다. 엑셀에서 한 줄에 기술 하나씩 입력한 뒤 'CSV 불러오기'로 등록하세요.");
+  note("CSV 양식을 받았습니다. 엑셀에서 한 줄에 기술 하나씩 입력한 뒤 'CSV 파일 선택'으로 불러오세요.");
 });
 
 $("csvImport").addEventListener("click", () => { $("csvFile").value = ""; $("csvFile").click(); });
@@ -1235,28 +1231,62 @@ function collectReportItems(days = periodDays()) {
 function reportData() {
   const days = periodDays();
   const { pending, done } = collectReportItems(days);
-  const pLines = [];
-  for (const { system, tech: t } of pending) {
-    pLines.push(`- 시스템: ${system} / 기술: ${t.name} / 현재 버전: ${t.currentVersion || "미확인"} / 업데이트할 버전: ${t.needsUpdate ? t.effectiveTarget : (t.patched ? "해결 버전 사용 중" : "미정")}${linkOf(t) ? ` / KISA 링크: ${linkOf(t)}` : ""}`);
-    for (const p of t.posts) {
-      const cves = p.cves?.length ? `, CVE: ${p.cves.join(", ")}` : "";
-      const hints = p.versionHints?.length ? `, 권고 버전: ${p.versionHints.join("; ")}` : "";
-      const act = p.action_date ? `, 조치일: ${fmtDate(p.action_date)}` : "";
-      pLines.push(`    · 관련 KISA 공지: ${p.title} (공지일: ${fmtDate(p.published_at) || "확인 필요"}, 심각도: ${sevText(p)}, 상태: ${p.status}${act}${cves}${hints}) ${p.link || ""}`);
-    }
+  // 공지는 한 번만 싣고 그 아래에 해당 시스템을 나열한다 (시스템마다 공지를 되풀이하면 몇 배로 길어짐)
+  const target = (t) => t.needsUpdate ? t.effectiveTarget : (t.patched ? "해결 버전 사용 중" : "미정");
+  const itemLine = ({ system, tech: t }, extra = "") =>
+    `- 시스템: ${system} / 기술: ${t.name} / 현재 버전: ${t.currentVersion || "미확인"} / 업데이트할 버전: ${target(t)}${extra}${t.advisoryLink ? ` / 지정한 KISA 링크: ${t.advisoryLink}` : ""}`;
+  const byPost = new Map();
+  for (const it of pending) for (const p of it.tech.posts) {
+    if (!byPost.has(p.id)) byPost.set(p.id, { p, items: [] });
+    byPost.get(p.id).items.push({ ...it, state: `상태: ${p.status}${p.action_date ? `, 조치일: ${fmtDate(p.action_date)}` : ""}` });
   }
+  const notices = [...byPost.values()].sort((a, b) =>
+    sevRank(sevOf(a.p).key) - sevRank(sevOf(b.p).key)
+    || Number(sevOf(b.p).score || 0) - Number(sevOf(a.p).score || 0)
+    || String(b.p.published_at || "").localeCompare(String(a.p.published_at || "")));
+  const pLines = notices.map(({ p, items }, n) => {
+    const cves = p.cves?.length ? `\n   CVE: ${p.cves.join(", ")}` : "";
+    // 권고 버전은 기술마다 해당하는 것만 담겨 있어, 같은 공지의 것을 모두 합친다
+    const allHints = [...new Set(items.flatMap(x => x.tech.posts.find(q => q.id === p.id)?.versionHints || []))];
+    const hints = allHints.length ? `\n   권고 버전: ${allHints.join("; ")}` : "";
+    // 처리 상태가 모두 같으면 공지에 한 번만, 다르면 시스템마다 표기
+    const same = items.every(x => x.state === items[0].state);
+    return `${n + 1}. KISA 공지: ${p.title} (공지일: ${fmtDate(p.published_at) || "확인 필요"}, 심각도: ${sevText(p)}${same ? `, ${items[0].state}` : ""})`
+      + `\n   링크: ${p.link || "확인 필요"}${cves}${hints}\n`
+      + items.map(x => `   ${itemLine(x, same ? "" : ` / ${x.state}`)}`).join("\n");
+  });
+  const noPost = pending.filter(x => !x.tech.posts.length);
+  if (noPost.length) pLines.push(`관련 공지 없이 업데이트할 버전만 지정된 항목\n${noPost.map(x => `   ${itemLine(x)}`).join("\n")}`);
   const dLines = done.map(({ system, tech: t, history: h }) =>
     `- 시스템: ${system} / 기술: ${t.name} / ${h.from || "?"} -> ${h.to} 업데이트 완료 (${fmtDate(h.at)})${t.advisoryLink ? ` / KISA 링크: ${t.advisoryLink}` : ""}`
   );
-  return `[조치 필요 / 진행 중]\n${pLines.join("\n") || "- 없음"}\n\n[${periodLabel(days)} 업데이트 완료]\n${dLines.join("\n") || "- 없음"}`;
+  return `[조치 필요 / 진행 중]\n${pLines.join("\n\n") || "- 없음"}\n\n[${periodLabel(days)} 업데이트 완료]\n${dLines.join("\n") || "- 없음"}`;
 }
 async function copy(text, message = "클립보드에 복사했습니다.") {
   try { await navigator.clipboard.writeText(text); }
   catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
   note(message);
 }
-$("copyData").addEventListener("click", () => copy(reportData(), "현황 데이터를 클립보드에 복사했습니다."));
-$("copyPrompt").addEventListener("click", () => copy(
+// 시스템 이름과 버전이 담긴 텍스트는 복사하기 전에 매번 확인을 받는다
+let pendingCopy = null;
+function confirmCopy(text, message) {
+  const { pending, done } = collectReportItems();
+  const rows = [...pending, ...done];
+  const systems = new Set(rows.map(x => x.system)).size;
+  const techs = new Set(rows.map(x => `${x.system}|${x.tech.id}`)).size;
+  $("copyInfo").textContent = `복사할 내용에는 시스템 ${systems}개의 이름과 기술 ${techs}개의 버전, 조치하지 않은 취약점 정보가 들어 있습니다. 전체 길이는 ${text.length.toLocaleString("ko-KR")}자입니다.`;
+  pendingCopy = { text, message };
+  $("copyModal").showModal();
+}
+$("copyCancel").addEventListener("click", () => $("copyModal").close());
+$("copyModal").addEventListener("close", () => { pendingCopy = null; });
+$("copyConfirm").addEventListener("click", () => {
+  const { text, message } = pendingCopy;
+  $("copyModal").close();
+  copy(text, message);
+});
+$("copyData").addEventListener("click", () => confirmCopy(reportData(), "현황 데이터를 클립보드에 복사했습니다."));
+$("copyPrompt").addEventListener("click", () => confirmCopy(
   `아래 [현황 데이터]를 바탕으로, [문서 양식 예시]와 같은 형식·어투의 한국어 보안 업데이트 조치 현황 보고 메일을 작성해 주세요.
 - 같은 KISA 공지에 해당하는 항목은 하나의 번호 항목으로 묶고, 시스템별 점검 대상을 나열
 - 양식 예시의 줄머리 기호(-), 들여쓰기, 빈 줄 구성을 그대로 따를 것 (점검 대상은 시스템별 하위 목록)

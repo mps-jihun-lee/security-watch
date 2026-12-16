@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="layout">
-  <aside class="side">
+  <header class="side">
     <h1>Security Watch</h1>
 
     <nav class="tabs" aria-label="화면">
@@ -19,16 +19,14 @@
 
     <div class="side-status">
       <span id="health" data-tip="'정상'이면 15분마다 KISA 공지를 자동으로 수집하고 있습니다.">연결 확인 중</span>
-      <span id="lastCollect" data-tip="KISA 보안공지를 마지막으로 수집(연결)한 시각입니다.">마지막 수집
--</span>
+      <span id="lastCollect" data-tip="KISA 보안공지를 마지막으로 수집(연결)한 시각입니다.">마지막 수집 -</span>
       <button id="collect" data-tip="15분 주기를 기다리지 않고 지금 KISA 공지를 수집합니다.">지금 수집</button>
     </div>
 
     <div class="side-foot">
       <button id="help" class="ghost" data-tip="사용 방법 안내를 다시 봅니다.">사용 안내</button>
-      <footer>KISA 보호나라 RSS를 15분마다 수집<br>원작자 borayeon, <a href="https://github.com/borayeon/security-watch" target="_blank" rel="noopener">GitHub</a></footer>
     </div>
-  </aside>
+  </header>
 
   <main>
     <!-- 이슈 현황 -->
@@ -50,11 +48,11 @@
                 </select>
               </label>
               <div class="menu-sep">복사</div>
-              <button id="copyPrompt" class="menu-item" data-tip="작성 지시 + 현황 데이터 + 보고서 양식을 한 번에 복사합니다. ChatGPT에 붙여넣기만 하면 됩니다.">GPT 프롬프트 복사</button>
-              <button id="copyData" class="menu-item" data-tip="이슈 기술 목록과 선택 기간의 업데이트 완료 내역을 텍스트로 복사합니다.">데이터만 복사</button>
+              <button id="copyPrompt" class="menu-item" data-tip="작성 지시 + 현황 데이터 + 보고서 양식을 한 번에 복사합니다. ChatGPT에 붙여넣기만 하면 됩니다.">GPT 프롬프트 복사<small>작성 지시, 현황, 메일 양식</small></button>
+              <button id="copyData" class="menu-item" data-tip="이슈 기술 목록과 선택 기간의 업데이트 완료 내역을 텍스트로 복사합니다.">데이터만 복사<small>현황과 완료 이력 텍스트</small></button>
               <div class="menu-sep">파일 저장</div>
-              <button id="expMd" class="menu-item" data-tip="조치 현황과 완료 이력을 Markdown(.md) 파일로 다운로드합니다.">Markdown (.md)</button>
-              <button id="expCsv" class="menu-item" data-tip="조치 현황과 완료 이력을 Excel용 CSV(.csv) 파일로 다운로드합니다.">Excel CSV (.csv)</button>
+              <button id="expMd" class="menu-item" data-tip="조치 현황과 완료 이력을 Markdown(.md) 파일로 다운로드합니다.">Markdown (.md)<small>시스템별 공지, CVE, 해결 버전</small></button>
+              <button id="expCsv" class="menu-item" data-tip="조치 현황과 완료 이력을 Excel용 CSV(.csv) 파일로 다운로드합니다.">Excel CSV (.csv)<small>기술 하나가 한 줄, 11개 열</small></button>
               <div class="menu-sep">설정</div>
               <button id="toggleCfg" class="menu-item" data-tip="보고서 작성자명과 템플릿 양식을 설정합니다. (이 브라우저에만 저장됨)">보고서 양식 설정</button>
             </div>
@@ -66,7 +64,7 @@
         <div>
           <strong>처음 사용하시나요?</strong>
           <ol>
-            <li>왼쪽 <a href="#systems" data-goto="systems">시스템 관리</a>에서 시스템을 만들고 <b>기술 이름과 현재 버전만</b> 등록 (CSV로 한 번에 등록 가능)</li>
+            <li>위의 <a href="#systems" data-goto="systems">시스템 관리</a>에서 시스템을 만들고 <b>기술 이름과 현재 버전만</b> 등록 (CSV로 한 번에 등록 가능)</li>
             <li>이 화면에서 심각도 순으로 정리된 조치 항목 확인 (업데이트할 버전은 KISA 공지에서 자동 계산)</li>
             <li>업데이트를 마치면 <b>업데이트 완료</b>를 눌러 버전 갱신</li>
             <li>보고가 필요하면 <b>보고서 내보내기</b>에서 GPT 프롬프트 복사 또는 파일 저장</li>
@@ -75,22 +73,14 @@
         <button id="guideClose" class="ghost">닫기</button>
       </div>
 
-      <div class="stats">
-        <button type="button" data-stat-filter="all" data-tip="조치 항목(업데이트 필요 또는 미처리 관련 공지)이 1개 이상 있는 시스템 수. 클릭하면 전체 항목을 봅니다.">
-          <span>이슈 시스템</span><strong id="stSys">-</strong><small id="stSysSub"></small>
-        </button>
-        <button type="button" data-stat-filter="update" data-tip="업데이트할 버전(자동 계산 또는 직접 지정)이 있는 조치 항목 수. 클릭하면 업데이트 필요 항목만 필터링합니다.">
-          <span>업데이트 필요</span><strong id="stUpd">-</strong><small id="stUpdSub"></small>
-        </button>
-        <button type="button" data-stat-filter="posts" data-tip="아래 조치 항목들에 연결된 미처리 관련 KISA 공지의 고유 건수(여러 시스템에 걸려도 1건). 클릭하면 보안공지 탭으로 이동합니다.">
-          <span>미처리 관련 공지</span><strong id="stPost">-</strong><small id="stPostSub"></small>
-        </button>
-        <button type="button" data-stat-filter="systems" data-tip="모든 시스템에 등록된 총 기술 수. 클릭하면 시스템 관리 탭으로 이동합니다.">
-          <span>등록 기술</span><strong id="stTech">-</strong><small id="stTechSub"></small>
-        </button>
-      </div>
-
-      <div id="cvssBar" class="sev-line" hidden></div>
+      <p class="stats">
+        시스템 <button type="button" data-stat-filter="all" data-tip="조치 항목(업데이트 필요 또는 미처리 관련 공지)이 1개 이상 있는 시스템 수. 클릭하면 전체 항목을 봅니다."><strong id="stSys">-</strong>개</button>에 조치할 항목이 있습니다.
+        조치 항목 중 <button type="button" data-stat-filter="update" data-tip="업데이트할 버전(자동 계산 또는 직접 지정)이 있는 조치 항목 수. 클릭하면 업데이트 필요 항목만 필터링합니다."><strong id="stUpd">-</strong>건</button>은 올릴 버전이 나와 있습니다.
+        관련 공지 <button type="button" data-stat-filter="posts" data-tip="아래 조치 항목들에 연결된 미처리 관련 KISA 공지의 고유 건수(여러 시스템에 걸려도 1건). 클릭하면 보안공지 탭으로 이동합니다."><strong id="stPost">-</strong>건</button>이 아직 미처리이고,
+        등록된 기술은 <button type="button" data-stat-filter="systems" data-tip="모든 시스템에 등록된 총 기술 수. 클릭하면 시스템 관리 탭으로 이동합니다."><strong id="stTech">-</strong>개</button>입니다.
+        <span id="stSysSub" hidden></span><span id="stUpdSub" hidden></span><span id="stPostSub" hidden></span><span id="stTechSub" hidden></span>
+      </p>
+      <p id="cvssBar" class="sev-line" hidden></p>
 
       <div id="newAlertBox" class="new-box" hidden></div>
 
@@ -127,7 +117,7 @@
           <div class="menu">
             <button type="button" data-menu aria-haspopup="true" data-tip="알림이 잘 동작하는지 점검합니다.">알림 점검</button>
             <div class="menu-pop" hidden>
-              <button id="testToast" class="menu-item" data-tip="우하단 알림이 어떻게 보이는지 샘플로 확인합니다. (데이터 변경 없음)">알림 테스트</button>
+              <button id="testToast" class="menu-item" data-tip="화면 왼쪽 아래 알림이 어떻게 보이는지 샘플로 확인합니다. (데이터 변경 없음)">알림 테스트</button>
               <button id="simulate" class="menu-item" data-tip="가장 최근 관련 공지를 새 공지처럼 다시 알려 줍니다. (감지 기능 테스트)">신규 공지 시뮬레이션</button>
             </div>
           </div>
@@ -152,11 +142,8 @@
         <div><h2>시스템 관리</h2><p>기술 이름과 현재 버전만 입력하면 됩니다. 검색 키워드와 업데이트할 버전은 자동으로 채워집니다.</p></div>
         <div class="btns">
           <div class="menu">
-            <button type="button" data-menu aria-haspopup="true" data-tip="CSV·텍스트로 여러 기술을 한 번에 등록합니다.">일괄 등록</button>
+            <button type="button" data-menu aria-haspopup="true" data-tip="텍스트나 GPT 결과로 등록하거나 KISA 추천 목록을 갱신합니다.">다른 등록 방법</button>
             <div class="menu-pop" hidden>
-              <div class="menu-sep">CSV</div>
-              <button id="csvTemplate" class="menu-item" data-tip="시스템·기술을 엑셀에서 입력할 수 있는 CSV 양식을 받습니다. 등록된 시스템이 있으면 현재 내용이 채워집니다.">CSV 양식 받기</button>
-              <button id="csvImport" class="menu-item" data-tip="작성한 CSV 파일을 불러와 시스템·기술을 일괄 등록/수정합니다. 불러온 뒤 '저장'을 눌러야 반영됩니다.">CSV 불러오기</button>
               <div class="menu-sep">텍스트</div>
               <button id="openImport" class="menu-item" data-tip="시스템 설명이나 GPT 응답 텍스트를 붙여넣어 기술과 버전을 자동으로 채웁니다.">텍스트나 GPT 결과로 등록</button>
               <div class="menu-sep">추천</div>
@@ -168,8 +155,19 @@
           <button id="saveSys" class="primary" data-tip="변경 내용을 저장합니다. 저장하면 공지 매칭도 다시 계산됩니다.">저장</button>
         </div>
       </div>
+      <div class="csv-box">
+        <div>
+          <strong>CSV로 한 번에 등록</strong>
+          <p>양식을 받아 한 줄에 기술 하나씩 적고 불러온 다음, 위의 저장을 누르세요. 시스템과 기술 칸만 필수이고, 파일에 없는 기존 항목은 그대로 남습니다.</p>
+        </div>
+        <div class="btns">
+          <button id="csvTemplate" data-tip="등록된 시스템이 있으면 현재 내용이 채워진 양식을 받습니다.">양식 받기</button>
+          <button id="csvImport" data-tip="작성한 CSV 파일을 골라 시스템과 기술을 추가하거나 수정합니다.">CSV 파일 선택</button>
+        </div>
+      </div>
       <div id="systems"></div>
     </section>
+    <footer>KISA 보호나라 RSS를 15분마다 수집. 원작자 borayeon, <a href="https://github.com/borayeon/security-watch" target="_blank" rel="noopener">GitHub</a></footer>
   </main>
 </div>
 
@@ -185,6 +183,15 @@
         <button type="submit" class="primary">완료 처리</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="copyModal" class="modal" aria-labelledby="copyTitle">
+    <h3 id="copyTitle">사내 정보가 포함되어 있습니다</h3>
+    <p id="copyInfo"></p>
+    <p>ChatGPT 같은 외부 서비스에 붙여넣으면 이 정보가 회사 밖으로 전달됩니다. 사내 규정에서 허용하는지 먼저 확인하세요.</p>
+    <div class="modal-btns">
+      <button type="button" id="copyCancel" class="ghost">취소</button>
+      <button type="button" id="copyConfirm" class="primary">확인하고 복사</button>
+    </div>
   </dialog>
   <dialog id="importModal" class="modal wide">
     <div class="modal-head">
