@@ -171,6 +171,7 @@ main > footer a { color: inherit; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; }
 .page-head h2 { font-size: 26px; line-height: 38px; text-wrap: balance; }
 .page-head p { color: var(--ink-2); font-size: 16px; }
+.page-desc { margin: -8px 0 20px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
 .refresh-time { font-variant-numeric: tabular-nums; }
 
 /* ── 메뉴 ── */
