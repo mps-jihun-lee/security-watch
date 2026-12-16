@@ -9,27 +9,24 @@
 <body>
 <div class="layout">
   <aside class="side">
-    <div class="brand"><div class="eyebrow">SECURITY OPERATIONS</div><h1>Security Watch</h1></div>
+    <h1>Security Watch</h1>
 
-    <nav class="tabs">
-      <div class="nav-lbl">모니터링</div>
-      <button data-tab="issues" data-tip="조치가 필요한 시스템과 기술만 모아 봅니다."><span class="nav-ico">◆</span>이슈 현황 <span id="issueBadge" class="count"></span></button>
-      <button data-tab="posts" data-tip="수집된 KISA 보호나라 보안공지 전체 목록입니다. 숫자는 아직 처리하지 않은 관련 공지 수입니다."><span class="nav-ico">▤</span>보안공지 <span id="postBadge" class="count"></span></button>
-      <div class="nav-lbl">설정</div>
-      <button data-tab="systems" data-tip="시스템을 만들고 그 안에 사용 중인 기술과 버전을 기록합니다."><span class="nav-ico">⚙</span>시스템 관리</button>
+    <nav class="tabs" aria-label="화면">
+      <button data-tab="issues" data-tip="조치가 필요한 시스템과 기술만 모아 봅니다.">이슈 현황 <span id="issueBadge" class="count"></span></button>
+      <button data-tab="posts" data-tip="수집된 KISA 보호나라 보안공지 전체 목록입니다. 숫자는 아직 처리하지 않은 관련 공지 수입니다.">보안공지 <span id="postBadge" class="count"></span></button>
+      <button data-tab="systems" data-tip="시스템을 만들고 그 안에 사용 중인 기술과 버전을 기록합니다.">시스템 관리</button>
     </nav>
 
     <div class="side-status">
-      <div class="nav-lbl">수집 상태</div>
-      <span id="health" class="pill" data-tip="'정상'이면 15분마다 KISA 공지를 자동으로 수집하고 있습니다.">연결 확인 중</span>
-      <span id="lastCollect" class="pill" data-tip="KISA 보안공지를 마지막으로 수집(연결)한 시각입니다.">마지막 수집
+      <span id="health" data-tip="'정상'이면 15분마다 KISA 공지를 자동으로 수집하고 있습니다.">연결 확인 중</span>
+      <span id="lastCollect" data-tip="KISA 보안공지를 마지막으로 수집(연결)한 시각입니다.">마지막 수집
 -</span>
-      <button id="collect" data-tip="15분 주기를 기다리지 않고 지금 KISA 공지를 수집합니다.">↻ 지금 수집</button>
+      <button id="collect" data-tip="15분 주기를 기다리지 않고 지금 KISA 공지를 수집합니다.">지금 수집</button>
     </div>
 
     <div class="side-foot">
-      <button id="help" class="ghost light" data-tip="사용 방법 안내를 다시 봅니다.">? 사용 안내</button>
-      <footer>KISA 보호나라 RSS · 15분 주기<br>제작자 : borayeon · <a href="https://github.com/borayeon/security-watch" target="_blank" rel="noopener">GitHub</a></footer>
+      <button id="help" class="ghost" data-tip="사용 방법 안내를 다시 봅니다.">사용 안내</button>
+      <footer>KISA 보호나라 RSS를 15분마다 수집<br>원작자 borayeon, <a href="https://github.com/borayeon/security-watch" target="_blank" rel="noopener">GitHub</a></footer>
     </div>
   </aside>
 
@@ -40,9 +37,9 @@
         <div><h2>이슈 현황</h2></div>
         <div class="btns">
           <span id="lastRefresh" class="muted refresh-time" data-tip="이슈 현황 수치를 마지막으로 갱신한 시각입니다."></span>
-          <button type="button" id="refreshIssues" class="ghost bordered" data-tip="시스템 설정·공지 매칭·CVSS 심각도를 다시 계산하고 최신 수치를 불러옵니다.">↻ 갱신</button>
+          <button type="button" id="refreshIssues" data-tip="시스템 설정·공지 매칭·CVSS 심각도를 다시 계산하고 최신 수치를 불러옵니다.">갱신</button>
           <div class="menu">
-            <button type="button" class="secondary" data-menu data-tip="보고서 복사, 파일 내보내기, 보고서 양식 설정">보고서 · 내보내기 ▾</button>
+            <button type="button" data-menu aria-haspopup="true" data-tip="보고서 복사, 파일 내보내기, 보고서 양식 설정">보고서 내보내기</button>
             <div class="menu-pop" hidden>
               <label class="menu-field">포함 기간
                 <select id="reportDays" data-tip="복사 및 내보내기에 포함할 업데이트 완료 이력 기간입니다.">
@@ -72,34 +69,34 @@
             <li>왼쪽 <a href="#systems" data-goto="systems">시스템 관리</a>에서 시스템을 만들고 <b>기술 이름과 현재 버전만</b> 등록 (CSV로 한 번에 등록 가능)</li>
             <li>이 화면에서 심각도 순으로 정리된 조치 항목 확인 (업데이트할 버전은 KISA 공지에서 자동 계산)</li>
             <li>업데이트를 마치면 <b>업데이트 완료</b>를 눌러 버전 갱신</li>
-            <li>보고가 필요하면 <b>보고서 · 내보내기</b>에서 GPT 프롬프트 복사 또는 파일 저장</li>
+            <li>보고가 필요하면 <b>보고서 내보내기</b>에서 GPT 프롬프트 복사 또는 파일 저장</li>
           </ol>
         </div>
-        <button id="guideClose" class="ghost">닫기 ×</button>
+        <button id="guideClose" class="ghost">닫기</button>
       </div>
 
       <div class="stats">
-        <article class="warn-stat" data-stat-filter="all" data-tip="조치 항목(업데이트 필요 또는 미처리 관련 공지)이 1개 이상 있는 시스템 수. 클릭하면 전체 항목을 봅니다.">
-          <span>이슈 시스템</span><strong id="stSys">-</strong><small class="stat-sub" id="stSysSub">&nbsp;</small>
-        </article>
-        <article class="warn-stat" data-stat-filter="update" data-tip="업데이트할 버전(자동 계산 또는 직접 지정)이 있는 조치 항목 수. 클릭하면 업데이트 필요 항목만 필터링합니다.">
-          <span>업데이트 필요</span><strong id="stUpd">-</strong><small class="stat-sub" id="stUpdSub">&nbsp;</small>
-        </article>
-        <article data-stat-filter="posts" data-tip="아래 조치 항목들에 연결된 미처리 관련 KISA 공지의 고유 건수(여러 시스템에 걸려도 1건). 클릭하면 보안공지 탭으로 이동합니다.">
-          <span>미처리 관련 공지</span><strong id="stPost">-</strong><small class="stat-sub" id="stPostSub">&nbsp;</small>
-        </article>
-        <article data-stat-filter="systems" data-tip="모든 시스템에 등록된 총 기술 수. 클릭하면 시스템 관리 탭으로 이동합니다.">
-          <span>등록 기술</span><strong id="stTech">-</strong><small class="stat-sub" id="stTechSub">&nbsp;</small>
-        </article>
+        <button type="button" data-stat-filter="all" data-tip="조치 항목(업데이트 필요 또는 미처리 관련 공지)이 1개 이상 있는 시스템 수. 클릭하면 전체 항목을 봅니다.">
+          <span>이슈 시스템</span><strong id="stSys">-</strong><small id="stSysSub"></small>
+        </button>
+        <button type="button" data-stat-filter="update" data-tip="업데이트할 버전(자동 계산 또는 직접 지정)이 있는 조치 항목 수. 클릭하면 업데이트 필요 항목만 필터링합니다.">
+          <span>업데이트 필요</span><strong id="stUpd">-</strong><small id="stUpdSub"></small>
+        </button>
+        <button type="button" data-stat-filter="posts" data-tip="아래 조치 항목들에 연결된 미처리 관련 KISA 공지의 고유 건수(여러 시스템에 걸려도 1건). 클릭하면 보안공지 탭으로 이동합니다.">
+          <span>미처리 관련 공지</span><strong id="stPost">-</strong><small id="stPostSub"></small>
+        </button>
+        <button type="button" data-stat-filter="systems" data-tip="모든 시스템에 등록된 총 기술 수. 클릭하면 시스템 관리 탭으로 이동합니다.">
+          <span>등록 기술</span><strong id="stTech">-</strong><small id="stTechSub"></small>
+        </button>
       </div>
 
-      <div id="cvssBar" class="cvss-bar" hidden></div>
+      <div id="cvssBar" class="sev-line" hidden></div>
 
       <div id="newAlertBox" class="new-box" hidden></div>
 
-      <div id="reportCfg" class="card cfg" hidden>
+      <div id="reportCfg" class="cfg" hidden>
         <div class="cfg-row">
-          <strong class="cfg-title">보고서 양식 설정</strong>
+          <strong>보고서 양식 설정</strong>
           <span class="spacer"></span>
           <button id="tplReset" class="ghost small" data-tip="수정된 템플릿을 기본 예시 양식으로 되돌립니다.">기본 양식 복원</button>
         </div>
@@ -111,7 +108,7 @@
         <textarea id="tplBox" rows="8"></textarea>
       </div>
 
-      <div id="issues"></div>
+      <div id="issues"><p class="empty">공지와 시스템을 불러오는 중입니다.</p></div>
     </section>
 
     <!-- 보안공지 -->
@@ -120,7 +117,7 @@
         <div><h2>KISA 보안공지</h2><p>키워드 일치는 취약 여부 확정이 아닙니다. 원문을 확인해 주세요.</p></div>
         <div class="btns">
           <div class="menu">
-            <button type="button" class="ghost bordered" id="backfillBtn" data-menu data-tip="RSS에는 최신 10건만 올라옵니다. 그 전에 올라온 공지를 KISA 게시판에서 가져옵니다. (메일 알림 없음)">지난 공지 가져오기 ▾</button>
+            <button type="button" id="backfillBtn" data-menu aria-haspopup="true" data-tip="RSS에는 최신 10건만 올라옵니다. 그 전에 올라온 공지를 KISA 게시판에서 가져옵니다. (메일 알림 없음)">지난 공지 가져오기</button>
             <div class="menu-pop" hidden>
               <button class="menu-item" data-backfill="30">최근 30일</button>
               <button class="menu-item" data-backfill="90">최근 90일</button>
@@ -128,7 +125,7 @@
             </div>
           </div>
           <div class="menu">
-            <button type="button" class="ghost bordered" data-menu data-tip="알림이 잘 동작하는지 점검합니다.">알림 점검 ▾</button>
+            <button type="button" data-menu aria-haspopup="true" data-tip="알림이 잘 동작하는지 점검합니다.">알림 점검</button>
             <div class="menu-pop" hidden>
               <button id="testToast" class="menu-item" data-tip="우하단 알림이 어떻게 보이는지 샘플로 확인합니다. (데이터 변경 없음)">알림 테스트</button>
               <button id="simulate" class="menu-item" data-tip="가장 최근 관련 공지를 새 공지처럼 다시 알려 줍니다. (감지 기능 테스트)">신규 공지 시뮬레이션</button>
@@ -136,17 +133,17 @@
           </div>
         </div>
       </div>
-      <div class="filter-bar card">
-        <input id="search" placeholder="🔍 제목 · 내용 · 기술 · CVE 검색" data-tip="공지 제목·내용·관련 기술명·CVE로 검색합니다.">
-        <select id="relevance" data-tip="'관련 공지'만 보면 우리 환경과 관련된 공지만 추립니다."><option value="matched">관련 공지</option><option value="all">전체 공지</option><option value="unmatched">비관련 공지</option></select>
+      <div class="filter-bar">
+        <input id="search" type="search" aria-label="공지 검색" placeholder="제목, 내용, 기술, CVE 검색" data-tip="공지 제목·내용·관련 기술명·CVE로 검색합니다.">
+        <select id="relevance" aria-label="관련 여부" data-tip="'관련 공지'만 보면 우리 환경과 관련된 공지만 추립니다."><option value="matched">관련 공지</option><option value="all">전체 공지</option><option value="unmatched">비관련 공지</option></select>
         <select id="status" hidden data-tip="처리 상태별로 필터링합니다."><option value="all">모든 상태</option><option>미확인</option><option>확인 중</option><option>조치 필요</option><option>조치 완료</option><option>영향 없음</option></select>
-        <select id="severity" data-tip="심각도별로 필터링합니다. (긴급: CVSS 9.0 이상, 높음: 7.0 이상, 중간: 4.0 이상)"><option value="all">모든 심각도</option><option value="critical">긴급</option><option value="high">높음</option><option value="medium">중간</option><option value="low">낮음</option><option value="none">미분류</option></select>
-        <label class="chk" data-tip="시스템 관리에 등록한 기술 이름·키워드를 파란색으로 강조합니다. (검색어는 노란색)"><input type="checkbox" id="kwHl" checked> 내 키워드 강조</label>
-        <span id="postCount" class="muted post-count"></span>
+        <select id="severity" aria-label="심각도" data-tip="심각도별로 필터링합니다. (긴급: CVSS 9.0 이상, 높음: 7.0 이상, 중간: 4.0 이상)"><option value="all">모든 심각도</option><option value="critical">긴급</option><option value="high">높음</option><option value="medium">중간</option><option value="low">낮음</option><option value="none">미분류</option></select>
+        <label class="chk" data-tip="시스템 관리에 등록한 기술 이름·키워드를 밑줄로 표시합니다. (검색어는 노란색)"><input type="checkbox" id="kwHl" checked> 내 키워드 표시</label>
       </div>
-      <div id="statusChips" class="status-chips" role="tablist" aria-label="처리 상태"></div>
+      <div id="statusChips" class="status-chips" role="group" aria-label="처리 상태"></div>
       <div id="relNotice" class="rel-notice" hidden></div>
-      <div id="posts" class="card list"></div>
+      <span id="postCount" class="muted post-count" role="status"></span>
+      <div id="posts"></div>
     </section>
 
     <!-- 시스템 관리 -->
@@ -155,20 +152,20 @@
         <div><h2>시스템 관리</h2><p>기술 이름과 현재 버전만 입력하면 됩니다. 검색 키워드와 업데이트할 버전은 자동으로 채워집니다.</p></div>
         <div class="btns">
           <div class="menu">
-            <button type="button" class="secondary" data-menu data-tip="CSV·텍스트로 여러 기술을 한 번에 등록합니다.">일괄 등록 ▾</button>
+            <button type="button" data-menu aria-haspopup="true" data-tip="CSV·텍스트로 여러 기술을 한 번에 등록합니다.">일괄 등록</button>
             <div class="menu-pop" hidden>
               <div class="menu-sep">CSV</div>
               <button id="csvTemplate" class="menu-item" data-tip="시스템·기술을 엑셀에서 입력할 수 있는 CSV 양식을 받습니다. 등록된 시스템이 있으면 현재 내용이 채워집니다.">CSV 양식 받기</button>
               <button id="csvImport" class="menu-item" data-tip="작성한 CSV 파일을 불러와 시스템·기술을 일괄 등록/수정합니다. 불러온 뒤 '저장'을 눌러야 반영됩니다.">CSV 불러오기</button>
               <div class="menu-sep">텍스트</div>
-              <button id="openImport" class="menu-item" data-tip="시스템 설명이나 GPT 응답 텍스트를 붙여넣어 기술과 버전을 자동으로 채웁니다.">텍스트 · GPT 결과로 등록</button>
+              <button id="openImport" class="menu-item" data-tip="시스템 설명이나 GPT 응답 텍스트를 붙여넣어 기술과 버전을 자동으로 채웁니다.">텍스트나 GPT 결과로 등록</button>
               <div class="menu-sep">추천</div>
               <button id="syncCatalog" class="menu-item" data-tip="KISA 보안공지 과거 게시물을 조회해 기술 자동 추천 목록을 최신화합니다.">KISA 추천 목록 갱신</button>
             </div>
           </div>
           <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
-          <button id="addSys" class="secondary" data-tip="새 시스템(서버, 클라우드, 장비 등)을 추가합니다.">+ 시스템 추가</button>
-          <button id="saveSys" data-tip="변경 내용을 저장합니다. 저장하면 공지 매칭도 다시 계산됩니다.">저장</button>
+          <button id="addSys" data-tip="새 시스템(서버, 클라우드, 장비 등)을 추가합니다.">시스템 추가</button>
+          <button id="saveSys" class="primary" data-tip="변경 내용을 저장합니다. 저장하면 공지 매칭도 다시 계산됩니다.">저장</button>
         </div>
       </div>
       <div id="systems"></div>
@@ -185,21 +182,21 @@
       <input type="date" id="doneDate" required>
       <div class="modal-btns">
         <button type="button" id="doneCancel" class="ghost">취소</button>
-        <button type="submit" class="done">완료 처리</button>
+        <button type="submit" class="primary">완료 처리</button>
       </div>
     </form>
   </dialog>
   <dialog id="importModal" class="modal wide">
     <div class="modal-head">
-      <h3>텍스트 / GPT 결과로 시스템·기술 일괄 등록</h3>
-      <button type="button" id="importClose" class="ghost small">닫기 ×</button>
+      <h3>텍스트나 GPT 결과로 시스템과 기술 등록</h3>
+      <button type="button" id="importClose" class="ghost small">닫기</button>
     </div>
     <p class="muted">시스템 설명, 서버 구성, package.json 요약 또는 GPT 답변을 붙여넣으면 기술명·버전·KISA 검색 키워드를 자동으로 채웁니다.</p>
     <div class="imp-bar">
-      <button type="button" id="copyGptAsk" class="secondary small" data-tip="GPT에게 시스템 기술 스택을 정리해 달라고 물어볼 때 쓰는 질문 양식을 복사합니다.">GPT 질의 프롬프트 복사</button>
-      <span class="muted">← GPT에 시스템 설명과 함께 붙여넣고, 나온 답변을 아래에 넣으세요. (일반 줄글·표·목록도 자동 인식)</span>
+      <button type="button" id="copyGptAsk" data-tip="GPT에게 시스템 기술 스택을 정리해 달라고 물어볼 때 쓰는 질문 양식을 복사합니다.">GPT 질의 프롬프트 복사</button>
+      <span class="muted">GPT에 시스템 설명과 함께 붙여넣고, 나온 답변을 아래에 넣으세요. 줄글, 표, 목록도 인식합니다.</span>
     </div>
-    <textarea id="importText" rows="7" placeholder="예시:
+    <textarea id="importText" aria-label="시스템 설명 또는 GPT 답변" rows="7" placeholder="예시:
 시스템: AI 게이트웨이 서버
 - Ubuntu Linux 22.04
 - Nginx 1.26.0
@@ -209,18 +206,18 @@
     <div class="imp-target">
       <label for="importDest">반영 대상</label>
       <select id="importDest"></select>
-      <input id="importSysName" placeholder="새 시스템 이름 (예: AI 게이트웨이 서버)">
+      <input id="importSysName" aria-label="새 시스템 이름" placeholder="새 시스템 이름 (예: AI 게이트웨이 서버)">
       <span class="spacer"></span>
       <button type="button" id="runParse">자동 분석</button>
     </div>
     <div id="importPreview"></div>
     <div class="modal-btns">
       <button type="button" id="importCancel" class="ghost">취소</button>
-      <button type="button" id="applyImport" class="done" disabled>시스템에 적용</button>
+      <button type="button" id="applyImport" class="primary" disabled>시스템에 적용</button>
     </div>
   </dialog>
   <div id="suggestBox" class="suggest" hidden></div>
-  <div id="toasts"></div>
+  <div id="toasts" role="status"></div>
   <div id="tip"></div>
   <script src="/app.js"></script>
 </body>
