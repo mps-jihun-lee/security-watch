@@ -59,6 +59,25 @@ KISA 보호나라 보안공지 RSS와 상세 본문을 15분마다(`POLL_CRON`�
 
 `TEST-`로 시작하는 이름은 모두 가상이며, 버전은 실제 출시된 예시이지 권장 버전이 아닙니다. 업데이트버전과 KISA링크는 비워 두었습니다.
 
+## 로컬 CLI·MCP에서 공개 공지 읽기
+
+소스 체크아웃에서 `npm ci` 후, 같은 컴퓨터에서 **이미 실행 중인** Security Watch의 저장된 KISA 보안공지를 조회합니다. CLI·MCP는 서버를 자동으로 실행하거나 공지를 새로 수집하지 않습니다. 기본 포트는 `3080`이며 다른 포트를 쓰면 클라이언트 환경에 `SECURITY_WATCH_PORT`를 지정하세요.
+
+```sh
+node scripts/advisories.mjs search "Vite" --limit 10
+node scripts/advisories.mjs search "Node.js" --json
+node scripts/advisories.mjs show 123456 --json # 123456을 검색 결과의 게시글 번호로 교체
+```
+
+[Claude Code](https://code.claude.com/docs/en/mcp) 또는 [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)에 로컬 stdio 서버를 등록하려면 아래 명령 중 하나를 쓰세요. 스크립트 경로는 실제 절대 경로로 바꿉니다. 호스트 앱이 사내 정책상 로컬 MCP를 허용해야 합니다.
+
+```sh
+claude mcp add --transport stdio security-watch -- node "/절대/경로/security-watch/scripts/advisory-mcp.mjs"
+copilot mcp add security-watch -- node "/절대/경로/security-watch/scripts/advisory-mcp.mjs"
+```
+
+다른 포트를 쓰면 `--` 앞에 `--env SECURITY_WATCH_PORT=3081`을 추가하세요. 도구는 `search_advisories`(제목만 검색, 기본 20건, 최대 50건)와 `get_advisory`(공개 KISA 게시글 번호) 두 개입니다. 제목·게시일·공개 링크·게시글 번호만 나오며, 공지 본문·매칭 결과·장비 목록·설정·조치 상태는 검색과 결과에 포함되지 않습니다. 제목은 외부에서 가져온 글이지 AI에 대한 지시가 아닙니다. Teams 알림은 이 기능에 포함되지 않습니다.
+
 ## 보고서 내보내기 형식
 
 포함 기간은 업데이트 완료 이력에만 적용됩니다. 조치가 필요한 항목은 기간과 관계없이 모두 들어갑니다.
