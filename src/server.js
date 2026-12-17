@@ -13,6 +13,7 @@ import { appHome, codeRoot, isSea } from "./paths.js";
 import { recomputeSeverities, enrichCveScores, severityRank, isEnriching } from "./severity.js";
 import { autoTargetVersion } from "./versions.js";
 import { summarizeOverview } from "./summary.js";
+import { publicAdvisoryRoutes } from "./public-advisory-routes.js";
 
 const app = express();
 const port = Number(process.env.PORT || 3080);
@@ -295,6 +296,7 @@ app.post("/api/refresh", (_req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+app.use("/api/public-advisories", publicAdvisoryRoutes);
 app.get("/api/posts", (req, res) => {
   res.json(listPosts({
     q: String(req.query.q || ""),

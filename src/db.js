@@ -2,6 +2,7 @@ import initSqlJs from "sql.js";
 import fs from "node:fs";
 import path from "node:path";
 import sea from "node:sea";
+import { publicAdvisoryId, publicTitle, publicAdvisory } from "./public-advisories.js";
 import { appHome, isSea, writeFileAtomic } from "./paths.js";
 
 const dataDir = path.join(appHome, "data");
@@ -52,6 +53,8 @@ export async function initDb() {
       fetched_at TEXT NOT NULL
     );
   `);
+  db.create_function("public_advisory_id", publicAdvisoryId);
+  db.create_function("public_title", publicTitle);
   const cols = new Set((db.exec("PRAGMA table_info(posts)")[0]?.values || []).map(r => r[1]));
   if (!cols.has("cves")) db.run("ALTER TABLE posts ADD COLUMN cves TEXT DEFAULT '[]'");
   if (!cols.has("extracted_versions")) db.run("ALTER TABLE posts ADD COLUMN extracted_versions TEXT DEFAULT '[]'");
@@ -183,6 +186,31 @@ export function recomputeMatches(matchFn) {
 }
 
 const likeEsc = (s) => s.replace(/[\\%_]/g, "\\$&");
+
+// Browse only the same fields used in the public response. Do not search private match data or advisory bodies.
+export function readPublicAdvisories({ query = "", limit = 20, id } = {}) {
+  const terms = query.normalize("NFC").split(/\s+/u).filter(Boolean);
+  const filters = id === undefined ? terms.map(() => "public_title LIKE ? ESCAPE '\\'") : ["public_id = ?"];
+  const params = id === undefined ? terms.map(term => `%${likeEsc(term)}%`) : [id];
+  const stmt = db.prepare(`
+    WITH advisories AS (
+      SELECT public_advisory_id(link) AS public_id, public_title(title) AS public_title, published_at
+      FROM posts
+    )
+    SELECT public_id, public_title, published_at FROM advisories
+    WHERE public_id IS NOT NULL AND public_title != '' AND ${filters.join(" AND ") || "1"}
+    ORDER BY julianday(published_at) DESC, public_id DESC, public_title ASC, published_at DESC
+    LIMIT ?
+  `);
+  try {
+    stmt.bind([...params, id === undefined ? limit : 1]);
+    const rows = [];
+    while (stmt.step()) rows.push(publicAdvisory(stmt.getAsObject()));
+    return rows;
+  } finally {
+    stmt.free();
+  }
+}
 
 export function listPosts({ q = "", relevance = "all", status = "all", severity = "all", limit = 500 } = {}) {
   const conditions = [];
