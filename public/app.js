@@ -293,7 +293,7 @@ function renderIssues() {
   };
   setStat("stSys", sum.issueSystemCount, `전체 ${sum.totalSystems}개 중`);
   setStat("stUpd", sum.updateCount, sum.issueItemCount ? `조치 항목 ${sum.issueItemCount}건 중` : "조치 항목 없음");
-  setStat("stPost", sum.openPostCount, sum.issueItemCount ? "" : "미처리 공지 없음");
+  setStat("stPost", sum.openPostCount, sum.openPostCount ? "관련 공지만 집계" : "미처리 공지 없음");
   setStat("stTech", sum.totalTechs, `${sum.totalSystems}개 시스템`);
   $("issueBadge").textContent = sum.issueItemCount || "";
   // 사이드바 '보안공지' 배지도 미처리 관련 공지(고유 건수)와 항상 일치시킴
@@ -1670,7 +1670,7 @@ window.addEventListener("resize", hideTip);
 const GUIDE = "sw-guide-hidden";
 if (localStorage.getItem(GUIDE) === "1") $("guide").hidden = true;
 $("guideClose").addEventListener("click", () => { $("guide").hidden = true; localStorage.setItem(GUIDE, "1"); });
-$("help").addEventListener("click", () => { $("guide").hidden = false; localStorage.removeItem(GUIDE); showTab("issues"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("help").addEventListener("click", () => { $("guide").hidden = false; localStorage.removeItem(GUIDE); showTab("issues"); $("guide").scrollIntoView({ block: "start" }); $("guideClose").focus({ preventScroll: true }); });
 
 /* ───────── 시작 ───────── */
 const fmtDateTime = (v) => {
