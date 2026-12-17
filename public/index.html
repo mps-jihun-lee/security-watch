@@ -64,7 +64,7 @@
     <!-- 이슈 현황 -->
     <section id="tab-issues" class="tab">
       <div class="page-head">
-        <div><h2>이슈 현황</h2></div>
+        <div><h2>이슈 현황</h2><p>내 시스템에서 먼저 확인할 보안 이슈를 모았습니다.</p></div>
         <div class="btns">
           <span id="lastRefresh" class="muted refresh-time" data-tip="이슈 현황 수치를 마지막으로 갱신한 시각입니다."></span>
           <button type="button" id="refreshIssues" data-tip="시스템 설정·공지 매칭·CVSS 심각도를 다시 계산하고 최신 수치를 불러옵니다.">갱신</button>
@@ -92,26 +92,12 @@
         </div>
       </div>
 
-      <div id="guide" class="guide">
-        <div>
-          <strong>처음 사용하시나요?</strong>
-          <ol>
-            <li>위의 <a href="#systems" data-goto="systems">시스템 관리</a>에서 시스템을 만들고 <b>기술 이름과 현재 버전만</b> 등록 (CSV로 한 번에 등록 가능)</li>
-            <li>이 화면에서 심각도 순으로 정리된 조치 항목 확인 (업데이트할 버전은 KISA 공지에서 자동 계산)</li>
-            <li>업데이트를 마치면 <b>업데이트 완료</b>를 눌러 버전 갱신</li>
-            <li>보고가 필요하면 <b>보고서 내보내기</b>에서 GPT 프롬프트 복사 또는 파일 저장</li>
-          </ol>
-        </div>
-        <button id="guideClose" class="ghost">닫기</button>
+      <div class="stats" role="group" aria-label="이슈 요약">
+        <button type="button" data-stat-filter="all" data-tip="조치가 필요한 시스템"><span class="stat-label">조치할 시스템</span><span class="stat-value"><strong id="stSys">-</strong><span>개</span></span><span class="stat-meta" id="stSysSub"></span></button>
+        <button type="button" data-stat-filter="update" data-tip="권고 버전으로 올릴 항목"><span class="stat-label">업데이트 필요</span><span class="stat-value"><strong id="stUpd">-</strong><span>건</span></span><span class="stat-meta" id="stUpdSub"></span></button>
+        <button type="button" data-stat-filter="posts" data-tip="등록한 기술과 관련된 공지"><span class="stat-label">미처리 공지</span><span class="stat-value"><strong id="stPost">-</strong><span>건</span></span><span class="stat-meta" id="stPostSub"></span></button>
+        <button type="button" data-stat-filter="systems" data-tip="시스템에 등록한 기술"><span class="stat-label">등록한 기술</span><span class="stat-value"><strong id="stTech">-</strong><span>개</span></span><span class="stat-meta" id="stTechSub"></span></button>
       </div>
-
-      <p class="stats">
-        시스템 <button type="button" data-stat-filter="all" data-tip="조치 항목(업데이트 필요 또는 미처리 관련 공지)이 1개 이상 있는 시스템 수. 클릭하면 전체 항목을 봅니다."><strong id="stSys">-</strong>개</button>에 조치할 항목이 있습니다.
-        조치 항목 중 <button type="button" data-stat-filter="update" data-tip="업데이트할 버전(자동 계산 또는 직접 지정)이 있는 조치 항목 수. 클릭하면 업데이트 필요 항목만 필터링합니다."><strong id="stUpd">-</strong>건</button>은 올릴 버전이 나와 있습니다.
-        관련 공지 <button type="button" data-stat-filter="posts" data-tip="아래 조치 항목들에 연결된 미처리 관련 KISA 공지의 고유 건수(여러 시스템에 걸려도 1건). 클릭하면 보안공지 탭으로 이동합니다."><strong id="stPost">-</strong>건</button>이 아직 미처리이고,
-        등록된 기술은 <button type="button" data-stat-filter="systems" data-tip="모든 시스템에 등록된 총 기술 수. 클릭하면 시스템 관리 탭으로 이동합니다."><strong id="stTech">-</strong>개</button>입니다.
-        <span id="stSysSub" hidden></span><span id="stUpdSub" hidden></span><span id="stPostSub" hidden></span><span id="stTechSub" hidden></span>
-      </p>
       <p id="cvssBar" class="sev-line" hidden></p>
 
       <div id="newAlertBox" class="new-box" hidden></div>
@@ -131,6 +117,18 @@
       </div>
 
       <div id="issues"><p class="empty">공지와 시스템을 불러오는 중입니다.</p></div>
+      <div id="guide" class="guide">
+        <div>
+          <strong>처음 사용하시나요?</strong>
+          <ol>
+            <li>위의 <a href="#systems" data-goto="systems">시스템 관리</a>에서 시스템을 만들고 <b>기술 이름과 현재 버전만</b> 등록 (CSV로 한 번에 등록 가능)</li>
+            <li>이 화면에서 심각도 순으로 정리된 조치 항목 확인 (업데이트할 버전은 KISA 공지에서 자동 계산)</li>
+            <li>업데이트를 마치면 <b>업데이트 완료</b>를 눌러 버전 갱신</li>
+            <li>보고가 필요하면 <b>보고서 내보내기</b>에서 GPT 프롬프트 복사 또는 파일 저장</li>
+          </ol>
+        </div>
+        <button id="guideClose" class="ghost">닫기</button>
+      </div>
     </section>
 
     <!-- 보안공지 -->
@@ -171,7 +169,7 @@
     <!-- 시스템 관리 -->
     <section id="tab-systems" class="tab" hidden>
       <div class="page-head">
-        <div><h2>시스템 관리</h2></div>
+        <div><h2>시스템 관리</h2><p>모니터링할 기술과 현재 버전을 관리합니다.</p></div>
         <div class="btns">
           <div class="menu">
             <button type="button" data-menu aria-haspopup="true" data-tip="텍스트나 GPT 결과로 등록하거나 KISA 추천 목록을 갱신합니다.">다른 등록 방법</button>
